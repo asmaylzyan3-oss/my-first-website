@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كوزات - 🟣 Genius</title>
+    <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="brand">🟣 Genius</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="setting.html">Settings</a></li>
+                <li><a href="kgazat.html">كوزات</a></li>
+                <li><a href="summaries.html">ملخصات وملازم</a></li>
+                <li><a href="videos.html">فيديوهات</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1>Correct Word</h1>
+            <p class="user-display">Complete the sentence by choosing the right word</p>
+        </div>
+
+        <!-- Quiz Card -->
+        <div class="quiz-main-card">
+            <div class="progress-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 65%;"></div>
+                </div>
+                <button class="skip-btn">Skip</button>
+            </div>
+            
+            <div class="quiz-content">
+                <div class="quiz-text-card">
+                    <p class="quiz-sentence">He was too shy to <span class="blank">.........</span> to strangers.</p>
+                </div>
+                
+                <div class="answer-options">
+                    <div class="option correct" data-answer="talk">
+                        <span class="option-letter">A</span>
+                        <span class="option-text">Talk</span>
+                        <span class="option-status">✓</span>
+                    </div>
+                    <div class="option" data-answer="talking">
+                        <span class="option-letter">B</span>
+                        <span class="option-text">Talking</span>
+                    </div>
+                    <div class="option" data-answer="talked">
+                        <span class="option-letter">C</span>
+                        <span class="option-text">Talked</span>
+                    </div>
+                    <div class="option" data-answer="be-talked">
+                        <span class="option-letter">D</span>
+                        <span class="option-text">Be Talked</span>
+                    </div>
+                </div>
+                
+                <div class="quiz-actions">
+                    <button class="btn btn-primary continue-btn">Continue</button>
+                    <button class="btn btn-outline retry-btn">Retry</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Placeholder Modal -->
+    <div id="placeholderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Quiz Placeholder</h3>
+                <button class="close-btn" onclick="closePlaceholderModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">⏳</div>
+                    <h4>Quiz Under Development</h4>
+                    <p>This quiz will be available once connected to the database platform.</p>
+                    <p><strong>Features coming soon:</strong></p>
+                    <ul style="text-align: left; margin: 1rem 0;">
+                        <li>Interactive multiple-choice questions</li>
+                        <li>Audio pronunciation exercises</li>
+                        <li>Progress tracking</li>
+                        <li>Performance analytics</li>
+                        <li>Difficulty adaptation</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="closePlaceholderModal()">
+                        Got It
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Genius Learning Platform. All rights reserved.</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="assets/common.js"></script>
+    <script>
+        // Quiz page functionality
+        function showPlaceholderModal(quizType) {
+            document.getElementById('modalTitle').textContent = quizType;
+            ModalManager.show('placeholderModal');
+        }
+
+        function closePlaceholderModal() {
+            ModalManager.hide('placeholderModal');
+        }
+
+        // Initialize quiz page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Add animation to quiz cards
+            const quizCards = document.querySelectorAll('.quiz-preview-card');
+            quizCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.2}s`;
+                card.classList.add('fade-in');
+            });
+
+            // Add keyboard shortcuts for quick quiz access
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey || e.metaKey) {
+                    switch(e.key) {
+                        case '1':
+                            e.preventDefault();
+                            showPlaceholderModal('Phonology Quiz');
+                            break;
+                        case '2':
+                            e.preventDefault();
+                            showPlaceholderModal('IPA Quiz');
+                            break;
+                        case '3':
+                            e.preventDefault();
+                            showPlaceholderModal('Vocabulary Quiz');
+                            break;
+                    }
+                }
+            });
+
+            // Show keyboard shortcuts info
+            setTimeout(() => {
+                Utils.showMessage('Tip: Use Ctrl+1, Ctrl+2, Ctrl+3 for quick quiz access', 'success', 5000);
+            }, 2000);
+        });
+
+        // TODO: Database integration points
+        // - Load quiz questions from external API
+        // - Save user progress and scores
+        // - Implement adaptive difficulty system
+        // - Add real-time progress tracking
+        // - Connect with learning analytics platform
+    </script>
+
+    <style>
+        /* Quiz-specific styles */
+        .quiz-main-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-card);
+            margin: 2rem auto;
+            max-width: 600px;
+        }
+        
+        .progress-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 50px;
+            margin-right: 1rem;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+            border-radius: 50px;
+            transition: width 0.3s ease;
+        }
+        
+        .skip-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+        
+        .quiz-text-card {
+            background: linear-gradient(135deg, var(--primary-color), #45B7B8);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .quiz-text-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .quiz-sentence {
+            font-size: 1.2rem;
+            font-weight: 500;
+            line-height: 1.6;
+            margin: 0;
+        }
+        
+        .blank {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 0.25rem 1rem;
+            border-radius: 8px;
+            font-style: italic;
+        }
+        
+        .answer-options {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius-small);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .option:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .option.correct {
+            background: linear-gradient(135deg, rgba(76, 205, 196, 0.1), rgba(69, 183, 184, 0.1));
+            border-color: var(--primary-color);
+        }
+        
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 1rem;
+        }
+        
+        .option.correct .option-letter {
+            background: var(--success-color);
+        }
+        
+        .option-text {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .option-status {
+            color: var(--success-color);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .quiz-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        
+        .continue-btn {
+            background: linear-gradient(135deg, var(--primary-color), #45B7B8);
+        }
+        
+        .retry-btn {
+            border: 2px dashed var(--border-color);
+            background: transparent;
+        }
+        
+        .premium-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .premium-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-small);
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+        
+        .premium-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .premium-card h4 {
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .quiz-main-card {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+            
+            .premium-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .quiz-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</body>
+</html>

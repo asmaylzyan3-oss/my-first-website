@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🟣 Genius - Main Dashboard</title>
+    <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="brand">🟣 Genius</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="setting.html">Settings</a></li>
+                <li><a href="kgazat.html">كوزات</a></li>
+                <li><a href="summaries.html">ملخصات وملازم</a></li>
+                <li><a href="videos.html">فيديوهات</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="welcome-section">
+            <h1>Welcome to Genius Learning Platform</h1>
+            <p class="user-display">Ready to enhance your learning experience</p>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Settings Card -->
+            <div class="card node-setting" onclick="navigateToPage('setting.html')">
+                <span class="card-icon">🟢</span>
+                <h2 class="card-title">Settings</h2>
+                <p class="card-description">
+                    Configure your profile and preferences. Set up login information and choose your preferred theme.
+                </p>
+                <div class="card-features">
+                    <small>• Login Management</small><br>
+                    <small>• Theme Selection (Light/Dark)</small>
+                </div>
+            </div>
+
+            <!-- كوزات Card -->
+            <div class="card node-kgazat" onclick="navigateToPage('kgazat.html')">
+                <span class="card-icon">🟢</span>
+                <h2 class="card-title">كوزات</h2>
+                <p class="card-description">
+                    Access quizzes and tests for your subjects. Practice phonology, phonetics, and vocabulary skills.
+                </p>
+                <div class="card-features">
+                    <small>• صوت (Phonology & Phonetics)</small><br>
+                    <small>• مهارة (Skills & Vocabulary)</small>
+                </div>
+            </div>
+
+            <!-- ملخصات وملازم Card -->
+            <div class="card node-summaries" onclick="navigateToPage('summaries.html')">
+                <span class="card-icon">🟢</span>
+                <h2 class="card-title">ملخصات وملازم</h2>
+                <p class="card-description">
+                    Create, manage, and organize your study summaries and notes. Keep all your learning materials in one place.
+                </p>
+                <div class="card-features">
+                    <small>• Create & Edit Summaries</small><br>
+                    <small>• Search & Filter Notes</small><br>
+                    <small>• Export to JSON</small>
+                </div>
+            </div>
+
+            <!-- فيديوهات Card -->
+            <div class="card node-videos" onclick="navigateToPage('videos.html')">
+                <span class="card-icon">🟢</span>
+                <h2 class="card-title">فيديوهات</h2>
+                <p class="card-description">
+                    Video learning resources and tutorials. Content will be connected to database platform.
+                </p>
+                <div class="card-features">
+                    <small>• Educational Videos</small><br>
+                    <small>• Tutorial Library</small><br>
+                    <small>• Database Integration (Coming Soon)</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats Section -->
+        <div class="stats-section" style="margin-top: 3rem;">
+            <h2>Quick Overview</h2>
+            <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                <div class="stat-card card">
+                    <h3>Total Summaries</h3>
+                    <p class="stat-number" id="summariesCount">0</p>
+                </div>
+                <div class="stat-card card">
+                    <h3>Login Status</h3>
+                    <p class="stat-text" id="loginStatus">Not Logged In</p>
+                </div>
+                <div class="stat-card card">
+                    <h3>Current Theme</h3>
+                    <p class="stat-text" id="currentTheme">Light</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Genius Learning Platform. All rights reserved.</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="assets/common.js"></script>
+    <script>
+        // Page-specific JavaScript
+        function navigateToPage(page) {
+            window.location.href = page;
+        }
+
+        // Update dashboard stats
+        function updateDashboardStats() {
+            // Update summaries count
+            const summaries = StorageManager.get('summaries', []);
+            document.getElementById('summariesCount').textContent = summaries.length;
+
+            // Update login status
+            const user = window.userManager.getUser();
+            const loginStatus = document.getElementById('loginStatus');
+            if (user) {
+                loginStatus.textContent = `${user.firstName} ${user.secondName}`;
+                loginStatus.style.color = 'var(--secondary-color)';
+                
+                // Update welcome message
+                const userDisplay = document.querySelector('.user-display');
+                userDisplay.textContent = `Welcome back, ${user.firstName}!`;
+            } else {
+                loginStatus.textContent = 'Not Logged In';
+                loginStatus.style.color = 'var(--text-secondary)';
+            }
+
+            // Update theme status
+            const currentTheme = localStorage.getItem('genius.theme') || 'light';
+            document.getElementById('currentTheme').textContent = 
+                currentTheme.charAt(0).toUpperCase() + currentTheme.slice(1);
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDashboardStats();
+            
+            // Add keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                const cards = document.querySelectorAll('.card');
+                if (e.key >= '1' && e.key <= '4') {
+                    const index = parseInt(e.key) - 1;
+                    if (cards[index]) {
+                        cards[index].click();
+                    }
+                }
+            });
+
+            // Add animation to cards
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.classList.add('fade-in');
+            });
+        });
+
+        // TODO: Future database integration points
+        // - Connect quiz data from external platform
+        // - Sync user progress with backend
+        // - Load video content from database
+        // - Real-time notifications system
+    </script>
+</body>
+</html>

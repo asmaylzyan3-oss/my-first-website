@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - 🟣 Genius</title>
+    <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="brand">🟣 Genius</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="setting.html">Settings</a></li>
+                <li><a href="kgazat.html">كوزات</a></li>
+                <li><a href="summaries.html">ملخصات وملازم</a></li>
+                <li><a href="videos.html">فيديوهات</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1>Settings</h1>
+            <p class="user-display">Configure your profile and preferences</p>
+        </div>
+
+        <!-- Login Section -->
+        <section class="form-section">
+            <h2>👤 User Profile</h2>
+            <div id="loginMessage" class="message success" style="display: none;"></div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="firstName">📝 First Name</label>
+                    <input 
+                        type="text" 
+                        id="firstName" 
+                        name="firstName" 
+                        placeholder="Enter your first name"
+                        required
+                        autocomplete="given-name"
+                        aria-describedby="firstNameHelp"
+                    >
+                    <small id="firstNameHelp" class="help-text">Your given name for personalization</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="secondName">📝 Second Name</label>
+                    <input 
+                        type="text" 
+                        id="secondName" 
+                        name="secondName" 
+                        placeholder="Enter your second name"
+                        required
+                        autocomplete="family-name"
+                        aria-describedby="secondNameHelp"
+                    >
+                    <small id="secondNameHelp" class="help-text">Your family name or surname</small>
+                </div>
+
+                <div class="password-info">
+                    <p class="info-message">
+                        <strong>✨ Simplified Login</strong><br>
+                        This application uses a personalized system focused on user experience rather than complex authentication.
+                    </p>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Login Information</button>
+                    <button type="button" id="logoutBtn" class="btn btn-outline" style="display: none;">Logout</button>
+                </div>
+            </form>
+
+            <!-- Current User Display -->
+            <div id="currentUser" class="current-user-info" style="display: none;">
+                <h3>Current User</h3>
+                <p id="userInfo"></p>
+                <p><small>Logged in on: <span id="loginDate"></span></small></p>
+            </div>
+        </section>
+
+        <!-- Theme Section -->
+        <section class="form-section">
+            <h2>🎨 Theme Preferences</h2>
+            <p>Choose your preferred visual theme for the application</p>
+            
+            <div class="theme-options">
+                <div class="theme-option">
+                    <div class="theme-preview light-preview">
+                        <div class="preview-header"></div>
+                        <div class="preview-content">
+                            <div class="preview-text"></div>
+                            <div class="preview-text"></div>
+                        </div>
+                    </div>
+                    <div class="theme-info">
+                        <h3>☀️ Light Theme</h3>
+                        <p>Clean and bright interface, ideal for daytime use</p>
+                        <button type="button" class="btn btn-outline theme-btn" data-theme="light">
+                            Select Light Theme
+                        </button>
+                    </div>
+                </div>
+
+                <div class="theme-option">
+                    <div class="theme-preview dark-preview">
+                        <div class="preview-header"></div>
+                        <div class="preview-content">
+                            <div class="preview-text"></div>
+                            <div class="preview-text"></div>
+                        </div>
+                    </div>
+                    <div class="theme-info">
+                        <h3>🌙 Dark Theme</h3>
+                        <p>Easy on the eyes, perfect for evening study sessions</p>
+                        <button type="button" class="btn btn-outline theme-btn" data-theme="dark">
+                            Select Dark Theme
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Theme Toggle Switch -->
+            <div class="theme-toggle-section">
+                <div class="theme-toggle">
+                    <span>Light</span>
+                    <div class="toggle-switch theme-toggle-switch" role="button" tabindex="0" aria-label="Toggle theme">
+                        <div class="toggle-slider"></div>
+                    </div>
+                    <span>Dark</span>
+                </div>
+                <p><small>Click the toggle or use the buttons above to switch themes</small></p>
+            </div>
+
+            <div class="current-theme-info">
+                <p>Current theme: <strong id="currentThemeDisplay">Light</strong></p>
+                <p><small>Theme preference is automatically saved and applied across all pages</small></p>
+            </div>
+        </section>
+
+        <!-- Additional Settings Section -->
+        <section class="form-section">
+            <h2>Additional Preferences</h2>
+            
+            <div class="form-group">
+                <label for="language">Preferred Language</label>
+                <select id="language" name="language">
+                    <option value="en">English</option>
+                    <option value="ar">العربية (Arabic)</option>
+                    <option value="en-ar">English + العربية (Mixed)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="notifications" name="notifications">
+                    Enable notifications (future feature)
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="autoSave" name="autoSave" checked>
+                    Auto-save summaries while typing
+                </label>
+            </div>
+
+            <button type="button" id="savePreferences" class="btn btn-secondary">
+                Save Additional Preferences
+            </button>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Genius Learning Platform. All rights reserved.</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="assets/common.js"></script>
+    <script>
+        // Settings page functionality
+        class SettingsManager {
+            constructor() {
+                this.init();
+            }
+
+            init() {
+                this.setupLoginForm();
+                this.setupThemeControls();
+                this.setupAdditionalPreferences();
+                this.loadCurrentSettings();
+            }
+
+            setupLoginForm() {
+                const form = document.getElementById('loginForm');
+                const logoutBtn = document.getElementById('logoutBtn');
+
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleLogin();
+                });
+
+                logoutBtn.addEventListener('click', () => {
+                    this.handleLogout();
+                });
+
+                // Add keyboard accessibility
+                const inputs = form.querySelectorAll('input');
+                inputs.forEach(input => {
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' && e.target === inputs[inputs.length - 1]) {
+                            form.dispatchEvent(new Event('submit'));
+                        }
+                    });
+                });
+            }
+
+            handleLogin() {
+                const firstName = document.getElementById('firstName').value.trim();
+                const secondName = document.getElementById('secondName').value.trim();
+
+                if (!firstName || !secondName) {
+                    this.showMessage('Please fill in both first and second names', 'error');
+                    return;
+                }
+
+                // Save user data
+                const userData = window.userManager.saveUser(firstName, secondName);
+                
+                this.showMessage(`Welcome, ${firstName} ${secondName}! Your information has been saved.`, 'success');
+                this.updateLoginDisplay(userData);
+            }
+
+            handleLogout() {
+                window.userManager.logout();
+                this.updateLoginDisplay(null);
+                this.showMessage('You have been logged out successfully', 'success');
+            }
+
+            updateLoginDisplay(userData) {
+                const form = document.getElementById('loginForm');
+                const currentUserDiv = document.getElementById('currentUser');
+                const logoutBtn = document.getElementById('logoutBtn');
+
+                if (userData) {
+                    // Show current user info
+                    document.getElementById('userInfo').textContent = 
+                        `${userData.firstName} ${userData.secondName}`;
+                    document.getElementById('loginDate').textContent = 
+                        Utils.formatDate(userData.loginDate);
+                    
+                    currentUserDiv.style.display = 'block';
+                    logoutBtn.style.display = 'inline-block';
+                    
+                    // Clear form
+                    form.reset();
+                } else {
+                    currentUserDiv.style.display = 'none';
+                    logoutBtn.style.display = 'none';
+                }
+            }
+
+            setupThemeControls() {
+                const themeButtons = document.querySelectorAll('.theme-btn');
+                const toggleSwitch = document.querySelector('.theme-toggle-switch');
+
+                themeButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        const theme = button.dataset.theme;
+                        window.themeManager.setTheme(theme);
+                        this.updateThemeDisplay(theme);
+                        this.showMessage(`${theme.charAt(0).toUpperCase() + theme.slice(1)} theme activated`, 'success');
+                    });
+                });
+
+                // Toggle switch accessibility
+                toggleSwitch.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        window.themeManager.toggleTheme();
+                        this.updateThemeDisplay();
+                    }
+                });
+            }
+
+            updateThemeDisplay(theme = null) {
+                const currentTheme = theme || localStorage.getItem('genius.theme') || 'light';
+                document.getElementById('currentThemeDisplay').textContent = 
+                    currentTheme.charAt(0).toUpperCase() + currentTheme.slice(1);
+
+                // Update button states
+                const themeButtons = document.querySelectorAll('.theme-btn');
+                themeButtons.forEach(button => {
+                    if (button.dataset.theme === currentTheme) {
+                        button.classList.add('btn-primary');
+                        button.classList.remove('btn-outline');
+                        button.textContent = `✓ ${button.textContent.replace('✓ ', '')}`;
+                    } else {
+                        button.classList.add('btn-outline');
+                        button.classList.remove('btn-primary');
+                        button.textContent = button.textContent.replace('✓ ', '');
+                    }
+                });
+            }
+
+            setupAdditionalPreferences() {
+                const saveBtn = document.getElementById('savePreferences');
+                
+                saveBtn.addEventListener('click', () => {
+                    const preferences = {
+                        language: document.getElementById('language').value,
+                        notifications: document.getElementById('notifications').checked,
+                        autoSave: document.getElementById('autoSave').checked
+                    };
+
+                    StorageManager.set('preferences', preferences);
+                    this.showMessage('Additional preferences saved successfully', 'success');
+                });
+            }
+
+            loadCurrentSettings() {
+                // Load and display current user
+                const user = window.userManager.getUser();
+                if (user) {
+                    this.updateLoginDisplay(user);
+                }
+
+                // Load and display current theme
+                this.updateThemeDisplay();
+
+                // Load additional preferences
+                const preferences = StorageManager.get('preferences', {
+                    language: 'en',
+                    notifications: false,
+                    autoSave: true
+                });
+
+                document.getElementById('language').value = preferences.language;
+                document.getElementById('notifications').checked = preferences.notifications;
+                document.getElementById('autoSave').checked = preferences.autoSave;
+            }
+
+            showMessage(message, type) {
+                const messageDiv = document.getElementById('loginMessage');
+                messageDiv.textContent = message;
+                messageDiv.className = `message ${type}`;
+                messageDiv.style.display = 'block';
+
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Initialize settings when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new SettingsManager();
+        });
+    </script>
+
+    <style>
+        /* Additional styles for settings page */
+        .theme-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .theme-option {
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .theme-preview {
+            width: 100%;
+            height: 120px;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .light-preview {
+            background-color: #ffffff;
+        }
+
+        .light-preview .preview-header {
+            background-color: #f8fafc;
+            height: 30px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .light-preview .preview-content {
+            padding: 10px;
+            background-color: #ffffff;
+        }
+
+        .light-preview .preview-text {
+            background-color: #e5e7eb;
+            height: 8px;
+            margin: 5px 0;
+            border-radius: 2px;
+        }
+
+        .dark-preview {
+            background-color: #1f2937;
+        }
+
+        .dark-preview .preview-header {
+            background-color: #111827;
+            height: 30px;
+            border-bottom: 1px solid #374151;
+        }
+
+        .dark-preview .preview-content {
+            padding: 10px;
+            background-color: #1f2937;
+        }
+
+        .dark-preview .preview-text {
+            background-color: #374151;
+            height: 8px;
+            margin: 5px 0;
+            border-radius: 2px;
+        }
+
+        .theme-toggle-section {
+            text-align: center;
+            margin: 2rem 0;
+            padding: 1rem;
+            background-color: var(--bg-secondary);
+            border-radius: 0.5rem;
+        }
+
+        .current-user-info {
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--secondary-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .password-info {
+            background-color: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--accent-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .info-message {
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        .help-text {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .current-theme-info {
+            background-color: var(--bg-secondary);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+</body>
+</html>

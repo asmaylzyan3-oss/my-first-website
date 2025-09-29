@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملخصات PDF - Genius</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            margin: 50px 0;
+        }
+
+        .loading::after {
+            content: "";
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: ""; }
+            40% { content: "."; }
+            60% { content: ".."; }
+            80%, 100% { content: "..."; }
+        }
+
+        .error {
+            background: #ff6b6b;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .pdf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .pdf-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pdf-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .pdf-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+
+        .pdf-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .pdf-preview {
+            width: 100%;
+            height: 200px;
+            border: 2px dashed #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pdf-preview:hover {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .pdf-preview iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 10px;
+        }
+
+        .pdf-icon {
+            font-size: 3rem;
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+
+        .preview-text {
+            color: #7f8c8d;
+            text-align: center;
+        }
+
+        .pdf-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            text-align: center;
+            justify-content: center;
+            min-width: 120px;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-preview {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-preview:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-refresh {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0 auto 30px;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .btn-refresh:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(155, 89, 182, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: relative;
+            background-color: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 900px;
+            height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .close {
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+        }
+
+        .close:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+
+        .modal-body {
+            height: calc(90vh - 80px);
+            padding: 0;
+        }
+
+        .modal-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: white;
+            margin: 50px 0;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.7;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .pdf-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .pdf-card {
+                padding: 20px;
+            }
+            
+            .pdf-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .modal-content {
+                width: 95%;
+                height: 95vh;
+                margin: 2.5% auto;
+            }
+            
+            .modal-header {
+                padding: 15px 20px;
+            }
+            
+            .modal-title {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .pdf-card {
+                padding: 15px;
+            }
+            
+            .pdf-title {
+                font-size: 1.2rem;
+            }
+            
+            .pdf-preview {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 ملخصات PDF</h1>
+            <p>مجموعة شاملة من الملخصات والمراجع المفيدة</p>
+        </div>
+
+        <button class="btn-refresh" onclick="refreshData()">🔄 تحديث البيانات</button>
+
+        <div id="loading" class="loading">جاري تحميل الملفات</div>
+        <div id="error" class="error" style="display: none;"></div>
+        <div id="pdf-container" class="pdf-grid"></div>
+        <div id="empty-state" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">📄</div>
+            <h3>لا توجد ملفات PDF</h3>
+            <p>لم يتم العثور على أي ملفات PDF في الجدول</p>
+        </div>
+    </div>
+
+    <!-- Modal for PDF Preview -->
+    <div id="pdfModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title" id="modalTitle">معاينة الملف</span>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <iframe id="modalIframe" class="modal-iframe" src=""></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Google Sheets Configuration
+        const SHEET_ID = '1XUEPe0s_4w1-hruWKTsUl8eLZwSaa_DK7nRPox3P8-o';
+        const API_KEY = 'AIzaSyAxBAjEWYvUxFYpmiSLZBYkZVE8Sp4YjiM';
+        const RANGE = 'Sheet1!A:C'; // Assuming columns: A=title, B=url, C=type
+        
+        // Alternative CSV URL for public access
+        const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
+        const PUBLIC_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Sheet1`;
+
+        let pdfFiles = [];
+
+        // Convert Google Docs/Drive URLs to direct download URLs
+        function convertToDownloadUrl(url) {
+            if (!url) return '';
+            
+            // Google Docs PDF export
+            if (url.includes('docs.google.com') && url.includes('/document/')) {
+                const docId = url.match(/\/document\/d\/([a-zA-Z0-9-_]+)/);
+                if (docId) {
+                    return `https://docs.google.com/document/d/${docId[1]}/export?format=pdf`;
+                }
+            }
+            
+            // Google Drive direct download
+            if (url.includes('drive.google.com') && url.includes('/file/')) {
+                const fileId = url.match(/\/file\/d\/([a-zA-Z0-9-_]+)/);
+                if (fileId) {
+                    return `https://drive.google.com/uc?export=download&id=${fileId[1]}`;
+                }
+            }
+            
+            // Google Drive sharing link
+            if (url.includes('drive.google.com') && url.includes('id=')) {
+                const fileId = url.match(/id=([a-zA-Z0-9-_]+)/);
+                if (fileId) {
+                    return `https://drive.google.com/uc?export=download&id=${fileId[1]}`;
+                }
+            }
+            
+            return url;
+        }
+
+        // Convert URLs to preview format
+        function convertToPreviewUrl(url) {
+            if (!url) return '';
+            
+            // Google Docs preview
+            if (url.includes('docs.google.com') && url.includes('/document/')) {
+                const docId = url.match(/\/document\/d\/([a-zA-Z0-9-_]+)/);
+                if (docId) {
+                    return `https://docs.google.com/document/d/${docId[1]}/preview`;
+                }
+            }
+            
+            // Google Drive preview
+            if (url.includes('drive.google.com') && url.includes('/file/')) {
+                const fileId = url.match(/\/file\/d\/([a-zA-Z0-9-_]+)/);
+                if (fileId) {
+                    return `https://drive.google.com/file/d/${fileId[1]}/preview`;
+                }
+            }
+            
+            // Google Drive sharing link
+            if (url.includes('drive.google.com') && url.includes('id=')) {
+                const fileId = url.match(/id=([a-zA-Z0-9-_]+)/);
+                if (fileId) {
+                    return `https://drive.google.com/file/d/${fileId[1]}/preview`;
+                }
+            }
+            
+            return url;
+        }
+
+        // Fetch data from Google Sheets
+        async function fetchPDFData() {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const container = document.getElementById('pdf-container');
+            const emptyState = document.getElementById('empty-state');
+            
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            container.innerHTML = '';
+            emptyState.style.display = 'none';
+            
+            try {
+                // Try multiple methods in order of preference
+                let data = null;
+                let method = '';
+                
+                // Method 1: Try Google Sheets API
+                try {
+                    method = 'API';
+                    const apiResponse = await fetch(
+                        `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?key=${API_KEY}&t=${Date.now()}`
+                    );
+                    
+                    if (apiResponse.ok) {
+                        const apiData = await apiResponse.json();
+                        data = apiData.values;
+                        console.log('✅ Data loaded successfully using API method');
+                    } else {
+                        throw new Error(`API failed with status: ${apiResponse.status}`);
+                    }
+                } catch (apiError) {
+                    console.warn('⚠️ API method failed:', apiError.message);
+                    
+                    // Method 2: Try CSV export (public sheet)
+                    try {
+                        method = 'CSV Export';
+                        const csvResponse = await fetch(CSV_URL + `&t=${Date.now()}`);
+                        
+                        if (csvResponse.ok) {
+                            const csvText = await csvResponse.text();
+                            data = parseCSV(csvText);
+                            console.log('✅ Data loaded successfully using CSV export method');
+                        } else {
+                            throw new Error(`CSV export failed with status: ${csvResponse.status}`);
+                        }
+                    } catch (csvError) {
+                        console.warn('⚠️ CSV export method failed:', csvError.message);
+                        
+                        // Method 3: Try Google Visualization API
+                        try {
+                            method = 'Google Viz';
+                            const vizResponse = await fetch(PUBLIC_URL + `&t=${Date.now()}`);
+                            
+                            if (vizResponse.ok) {
+                                const vizText = await vizResponse.text();
+                                data = parseCSV(vizText);
+                                console.log('✅ Data loaded successfully using Google Visualization method');
+                            } else {
+                                throw new Error(`Google Viz failed with status: ${vizResponse.status}`);
+                            }
+                        } catch (vizError) {
+                            console.warn('⚠️ Google Visualization method failed:', vizError.message);
+                            throw new Error('جميع طرق الوصول فشلت. تأكد من أن الجدول مُشارك للعامة.');
+                        }
+                    }
+                }
+                
+                if (data) {
+                    console.log(`📊 Processing data loaded via: ${method}`);
+                    processPDFData(data);
+                } else {
+                    throw new Error('لم يتم العثور على أي بيانات');
+                }
+
+                
+            } catch (err) {
+                loading.style.display = 'none';
+                error.innerHTML = `
+                    <div style="margin-bottom: 15px;">
+                        <strong>خطأ في تحميل البيانات:</strong> ${err.message}
+                    </div>
+                    <div style="font-size: 0.9rem; opacity: 0.9;">
+                        <p><strong>الحلول المقترحة:</strong></p>
+                        <ol style="text-align: right; margin: 10px 0; padding-right: 20px;">
+                            <li>في جدول Google Sheets انقر "مشاركة" → "تغيير إلى أي شخص لديه الرابط"</li>
+                            <li>اختر "عارض" من قائمة الأذونات</li>
+                            <li>انقر "تم" لحفظ التغييرات</li>
+                        </ol>
+                        <button onclick="openSheetInstructions()" class="btn btn-preview" style="margin: 5px;">
+                            📝 شرح مفصّل
+                        </button>
+                        <button onclick="tryManualLoad()" class="btn btn-download" style="margin: 5px;">
+                            ✍️ إدخال يدوي
+                        </button>
+                    </div>
+                `;
+                error.style.display = 'block';
+                console.error('Error fetching PDF data:', err);
+            }
+        }
+        
+        // Parse CSV data
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n');
+            const result = [];
+            
+            for (let line of lines) {
+                if (line.trim()) {
+                    // Simple CSV parsing - handles basic cases
+                    const row = line.split(',').map(cell => cell.trim().replace(/^"|"$/g, ''));
+                    result.push(row);
+                }
+            }
+            
+            return result;
+        }
+        
+        // Process PDF data from either API or CSV
+        function processPDFData(dataRows) {
+            if (!dataRows || dataRows.length === 0) {
+                throw new Error('لا توجد بيانات في الجدول');
+            }
+            
+            pdfFiles = [];
+            
+            // Process each row (skip header if exists)
+            for (let i = 1; i < dataRows.length; i++) {
+                const row = dataRows[i];
+                if (!row || row.length < 3) continue;
+                
+                const title = row[0] ? row[0].toString().trim() : '';
+                const url = row[1] ? row[1].toString().trim() : '';
+                const type = row[2] ? row[2].toString().toLowerCase().trim() : '';
+                
+                // Only process PDF files
+                if (type === 'pdf' && title && url) {
+                    pdfFiles.push({
+                        id: `pdf_${i}`,
+                        title: title,
+                        url: convertToDownloadUrl(url),
+                        originalUrl: url,
+                        previewUrl: convertToPreviewUrl(url)
+                    });
+                }
+            }
+            
+            const loading = document.getElementById('loading');
+            const emptyState = document.getElementById('empty-state');
+            
+            loading.style.display = 'none';
+            
+            if (pdfFiles.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                displayPDFs();
+            }
+        }
+        
+        // Manual data loading function
+        function tryManualLoad() {
+            const manualData = prompt(
+                'الرجاء نسخ البيانات من جدول Google Sheets والصقها هنا:\n' +
+                'تنسيق البيانات: العنوان,الرابط,النوع (كل صف في سطر منفصل)'
+            );
+            
+            if (manualData) {
+                try {
+                    const rows = parseCSV(manualData);
+                    processPDFData([['title', 'url', 'type'], ...rows]); // Add header
+                    document.getElementById('error').style.display = 'none';
+                } catch (err) {
+                    alert('خطأ في تحليل البيانات: ' + err.message);
+                }
+            }
+        }
+        
+        // Show detailed instructions
+        function openSheetInstructions() {
+            const instructions = `
+📋 تعليمات تفعيل المشاركة في Google Sheets:
+
+1️⃣ افتح الرابط: https://docs.google.com/spreadsheets/d/1XUEPe0s_4w1-hruWKTsUl8eLZwSaa_DK7nRPox3P8-o/edit
+
+2️⃣ في الزاوية العلوية اليمنى، انقر على زر "مشاركة" (Share)
+
+3️⃣ في النافذة المنبثقة:
+   • انقر على "تغيير إلى أي شخص لديه الرابط"
+   • اختر "عارض" من قائمة الأذونات
+   • انقر "تم" لحفظ التغييرات
+
+4️⃣ تأكد من أن الجدول يحتوي على:
+   • العمود A: عنوان الملف
+   • العمود B: رابط الملف
+   • العمود C: نوع الملف (يجب أن يكون "pdf")
+
+5️⃣ بعد التفعيل، انقر "تحديث البيانات" في هذه الصفحة
+
+✅ بعد هذه الخطوات ستعمل الصفحة بشكل تلقائي!
+            `;
+            
+            alert(instructions);
+        }
+
+        // Display PDF cards
+        function displayPDFs() {
+            const container = document.getElementById('pdf-container');
+            container.innerHTML = '';
+            
+            pdfFiles.forEach(pdf => {
+                const card = createPDFCard(pdf);
+                container.appendChild(card);
+            });
+        }
+
+        // Create individual PDF card
+        function createPDFCard(pdf) {
+            const card = document.createElement('div');
+            card.className = 'pdf-card';
+            card.innerHTML = `
+                <h3 class="pdf-title">${escapeHtml(pdf.title)}</h3>
+                <div class="pdf-preview" onclick="openPreview('${pdf.id}')">
+                    <div class="pdf-icon">📄</div>
+                    <div class="preview-text">انقر للمعاينة</div>
+                </div>
+                <div class="pdf-actions">
+                    <a href="${pdf.url}" class="btn btn-download" download target="_blank">
+                        📥 تحميل
+                    </a>
+                    <button class="btn btn-preview" onclick="openPreview('${pdf.id}')">
+                        👁️ معاينة
+                    </button>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Open PDF preview in modal
+        function openPreview(pdfId) {
+            const pdf = pdfFiles.find(p => p.id === pdfId);
+            if (!pdf) return;
+            
+            const modal = document.getElementById('pdfModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalIframe = document.getElementById('modalIframe');
+            
+            modalTitle.textContent = pdf.title;
+            modalIframe.src = pdf.previewUrl || pdf.url;
+            modal.style.display = 'block';
+            
+            // Close modal when clicking outside
+            modal.onclick = function(event) {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            const modal = document.getElementById('pdfModal');
+            const modalIframe = document.getElementById('modalIframe');
+            
+            modal.style.display = 'none';
+            modalIframe.src = '';
+        }
+
+        // Refresh data
+        function refreshData() {
+            fetchPDFData();
+        }
+
+        // Handle keyboard events
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchPDFData();
+        });
+
+        // Auto-refresh every 5 minutes
+        setInterval(fetchPDFData, 5 * 60 * 1000);
+    </script>
+</body>
+</html>

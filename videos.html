@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فيديوهات - 🟣 Genius</title>
+    <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="header">
+        <nav class="nav-container">
+            <a href="index.html" class="brand">🟣 Genius</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="setting.html">Settings</a></li>
+                <li><a href="kgazat.html">كوزات</a></li>
+                <li><a href="summaries.html">ملخصات وملازم</a></li>
+                <li><a href="videos.html">فيديوهات</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1>قناة الفيديوهات التعليمية</h1>
+            <p class="user-display">آخر الفيديوهات من قناة @AsmlAsml-q5x</p>
+            
+            <div class="channel-info">
+                <a href="https://www.youtube.com/@AsmlAsml-q5x" target="_blank" class="channel-link">
+                    <span class="youtube-icon">📺</span>
+                    زيارة القناة على يوتيوب
+                </a>
+            </div>
+        </div>
+
+        <!-- Loading Section -->
+        <div id="loadingSection" class="loading-section">
+            <div class="loading-spinner"></div>
+            <p>جاري تحميل الفيديوهات...</p>
+        </div>
+
+        <!-- Videos Grid -->
+        <div id="videosContainer" class="videos-section" style="display: none;">
+            <div class="videos-header">
+                <h2>أحدث الفيديوهات</h2>
+                <div class="videos-controls">
+                    <button onclick="refreshVideos()" class="btn-refresh" title="تحديث الفيديوهات">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                        </svg>
+                        تحديث
+                    </button>
+                    <span class="last-updated" id="lastUpdated">آخر تحديث: منذ قليل</span>
+                </div>
+            </div>
+            <div id="videosGrid" class="videos-grid">
+                <!-- Videos will be dynamically loaded here -->
+            </div>
+        </div>
+
+        <!-- Error Section -->
+        <div id="errorSection" class="error-section" style="display: none;">
+            <div class="error-icon">⚠️</div>
+            <h3>خطأ في تحميل الفيديوهات</h3>
+            <p>عذراً، لم نتمكن من تحميل الفيديوهات من القناة. يرجى المحاولة مرة أخرى لاحقاً.</p>
+            <button class="btn btn-primary" onclick="loadChannelVideos()">إعادة المحاولة</button>
+        </div>
+    </main>
+
+    <!-- Video Player Modal -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content video-modal">
+            <div class="modal-header">
+                <h3 id="videoTitle">عنوان الفيديو</h3>
+                <button class="close-btn" onclick="closeVideoModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="videoPlayer" class="video-player-container">
+                    <!-- YouTube iframe will be inserted here -->
+                </div>
+                <div id="videoDescription" class="video-description">
+                    <!-- Video description will be shown here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Genius Learning Platform. All rights reserved.</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="assets/common.js"></script>
+    <script>
+        // YouTube Channel Configuration - UPDATED WITH REAL API KEY
+        const CHANNEL_HANDLE = '@AsmlAsml-q5x';
+        const CHANNEL_URL = 'https://www.youtube.com/@AsmlAsml-q5x';
+        const YOUTUBE_API_KEY = 'AIzaSyD6Zu5f_lG3pcedToZd4UyU5S3f7L8Tryo'; // Your actual API key
+        
+        let channelVideos = [];
+
+        // Function to load channel videos using YouTube Data API or fallback
+        async function loadChannelVideos() {
+            try {
+                document.getElementById('loadingSection').style.display = 'block';
+                document.getElementById('errorSection').style.display = 'none';
+                document.getElementById('videosContainer').style.display = 'none';
+
+                // Check if API key is configured
+                if (YOUTUBE_API_KEY === 'YOUR_API_KEY_HERE') {
+                    console.log('Using demo data. Add YouTube API key for real videos.');
+                    loadDemoVideos();
+                    return;
+                }
+
+                // Try to fetch from YouTube API
+                await fetchFromYouTubeAPI();
+                
+            } catch (error) {
+                console.error('Error loading videos:', error);
+                loadDemoVideos(); // Fallback to demo data
+            }
+        }
+
+        // Fetch videos using YouTube Data API v3 with cache busting
+        async function fetchFromYouTubeAPI() {
+            try {
+                // First, get channel ID using the handle
+                const searchResponse = await fetch(
+                    `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${CHANNEL_HANDLE}&key=${YOUTUBE_API_KEY}&_=${Date.now()}`
+                );
+                const searchData = await searchResponse.json();
+                
+                let channelId;
+                if (searchData.items && searchData.items.length > 0) {
+                    channelId = searchData.items[0].snippet.channelId;
+                } else {
+                    // Fallback: try to extract channel ID directly from URL or use uploads playlist
+                    // For @AsmlAsml-q5x, we'll use a direct approach
+                    throw new Error('Channel not found with handle');
+                }
+                
+                console.log('Found Channel ID:', channelId);
+                
+                // Get latest videos from channel with cache busting
+                const videosResponse = await fetch(
+                    `https://www.googleapis.com/youtube/v3/search?key=${YOUTUBE_API_KEY}&channelId=${channelId}&part=snippet,id&order=date&maxResults=15&type=video&publishedAfter=${getRecentDate()}&_=${Date.now()}`
+                );
+                const videosData = await videosResponse.json();
+                
+                if (videosData.error) {
+                    console.error('YouTube API Error:', videosData.error);
+                    throw new Error(videosData.error.message);
+                }
+                
+                if (videosData.items && videosData.items.length > 0) {
+                    // Get additional video details (duration, views, etc.)
+                    const videoIds = videosData.items.map(item => item.id.videoId).join(',');
+                    const detailsResponse = await fetch(
+                        `https://www.googleapis.com/youtube/v3/videos?key=${YOUTUBE_API_KEY}&id=${videoIds}&part=contentDetails,statistics,snippet&_=${Date.now()}`
+                    );
+                    const detailsData = await detailsResponse.json();
+                    
+                    // Process and combine data for modern cards
+                    channelVideos = videosData.items.map((item, index) => {
+                        const details = detailsData.items[index];
+                        return {
+                            id: item.id.videoId,
+                            title: item.snippet.title,
+                            description: item.snippet.description ? item.snippet.description.substring(0, 100) + '...' : 'وصف الفيديو غير متوفر',
+                            thumbnail: item.snippet.thumbnails.high?.url || item.snippet.thumbnails.medium?.url || item.snippet.thumbnails.default.url,
+                            duration: formatDuration(details.contentDetails.duration),
+                            publishedAt: item.snippet.publishedAt,
+                            viewCount: formatViews(details.statistics.viewCount || '0'),
+                            channelTitle: item.snippet.channelTitle,
+                            videoUrl: `https://www.youtube.com/watch?v=${item.id.videoId}`
+                        };
+                    });
+                    
+                    // Sort by publish date (newest first)
+                    channelVideos.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+                    
+                    console.log('Loaded', channelVideos.length, 'videos from YouTube API');
+                    updateLastRefreshTime();
+                    displayVideos();
+                } else {
+                    console.log('No recent videos found, trying without date filter');
+                    // Try again without date filter to get any videos
+                    await fetchAllVideos(channelId);
+                }
+                
+            } catch (error) {
+                console.error('YouTube API error:', error);
+                showError(`خطأ في الاتصال بـ YouTube API: ${error.message}`);
+            }
+        }
+
+        // Get date from 7 days ago for recent videos
+        function getRecentDate() {
+            const date = new Date();
+            date.setDate(date.getDate() - 7); // Last 7 days
+            return date.toISOString();
+        }
+
+        // Fetch all videos if no recent ones found
+        async function fetchAllVideos(channelId) {
+            try {
+                const videosResponse = await fetch(
+                    `https://www.googleapis.com/youtube/v3/search?key=${YOUTUBE_API_KEY}&channelId=${channelId}&part=snippet,id&order=date&maxResults=12&type=video&_=${Date.now()}`
+                );
+                const videosData = await videosResponse.json();
+                
+                if (videosData.items && videosData.items.length > 0) {
+                    // Process videos same as above
+                    const videoIds = videosData.items.map(item => item.id.videoId).join(',');
+                    const detailsResponse = await fetch(
+                        `https://www.googleapis.com/youtube/v3/videos?key=${YOUTUBE_API_KEY}&id=${videoIds}&part=contentDetails,statistics,snippet&_=${Date.now()}`
+                    );
+                    const detailsData = await detailsResponse.json();
+                    
+                    channelVideos = videosData.items.map((item, index) => {
+                        const details = detailsData.items[index];
+                        return {
+                            id: item.id.videoId,
+                            title: item.snippet.title,
+                            description: item.snippet.description ? item.snippet.description.substring(0, 100) + '...' : 'وصف الفيديو غير متوفر',
+                            thumbnail: item.snippet.thumbnails.high?.url || item.snippet.thumbnails.medium?.url || item.snippet.thumbnails.default.url,
+                            duration: formatDuration(details.contentDetails.duration),
+                            publishedAt: item.snippet.publishedAt,
+                            viewCount: formatViews(details.statistics.viewCount || '0'),
+                            channelTitle: item.snippet.channelTitle,
+                            videoUrl: `https://www.youtube.com/watch?v=${item.id.videoId}`
+                        };
+                    });
+                    
+                    channelVideos.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+                    console.log('Loaded', channelVideos.length, 'total videos from channel');
+                    updateLastRefreshTime();
+                    displayVideos();
+                } else {
+                    loadDemoVideos();
+                }
+            } catch (error) {
+                console.error('Error fetching all videos:', error);
+                loadDemoVideos();
+            }
+        }
+
+        // Manual refresh function
+        async function refreshVideos() {
+            console.log('Manually refreshing videos...');
+            
+            // Show loading state
+            document.getElementById('loadingSection').style.display = 'block';
+            document.getElementById('videosContainer').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'none';
+            
+            // Add visual feedback to refresh button
+            const refreshBtn = document.querySelector('.btn-refresh');
+            refreshBtn.classList.add('refreshing');
+            
+            try {
+                await fetchFromYouTubeAPI();
+            } finally {
+                refreshBtn.classList.remove('refreshing');
+            }
+        }
+
+        // Update last refresh time
+        function updateLastRefreshTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('ar-SA', { 
+                hour: '2-digit', 
+                minute: '2-digit'
+            });
+            const lastUpdatedElement = document.getElementById('lastUpdated');
+            if (lastUpdatedElement) {
+                lastUpdatedElement.textContent = `آخر تحديث: ${timeString}`;
+            }
+        }
+
+        // Demo videos for when API is not configured
+        function loadDemoVideos() {
+            channelVideos = [
+                {
+                    id: 'demo1',
+                    title: 'فيديو تعليمي رقم 1 - محتوى رائع من القناة',
+                    description: 'هذا وصف تجريبي للفيديو الأول. يمكنك إضافة YouTube API key لعرض الفيديوهات الحقيقية من قناتك.',
+                    thumbnail: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=400&h=225&fit=crop',
+                    duration: '10:30',
+                    publishedAt: new Date().toISOString(),
+                    viewCount: '1.2K',
+                    channelTitle: 'AsmlAsml-q5x'
+                },
+                {
+                    id: 'demo2',
+                    title: 'شرح مفصل للموضوع الثاني - جودة عالية',
+                    description: 'محتوى تعليمي مفيد وشيق يغطي جوانب مهمة من الموضوع المطروح بطريقة سهلة ومفهومة.',
+                    thumbnail: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=225&fit=crop',
+                    duration: '15:45',
+                    publishedAt: new Date(Date.now() - 86400000).toISOString(),
+                    viewCount: '850',
+                    channelTitle: 'AsmlAsml-q5x'
+                },
+                {
+                    id: 'demo3',
+                    title: 'تطبيق عملي وأمثلة واقعية',
+                    description: 'تطبيقات عملية ومفيدة مع أمثلة من الواقع لتوضيح المفاهيم بشكل أفضل.',
+                    thumbnail: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=225&fit=crop',
+                    duration: '12:20',
+                    publishedAt: new Date(Date.now() - 172800000).toISOString(),
+                    viewCount: '2.1K',
+                    channelTitle: 'AsmlAsml-q5x'
+                },
+                {
+                    id: 'demo4',
+                    title: 'نصائح وحيل مفيدة للمبتدئين',
+                    description: 'مجموعة من النصائح والحيل المفيدة التي تساعد المبتدئين على فهم الموضوع بسهولة.',
+                    thumbnail: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=400&h=225&fit=crop',
+                    duration: '8:15',
+                    publishedAt: new Date(Date.now() - 259200000).toISOString(),
+                    viewCount: '3.4K',
+                    channelTitle: 'AsmlAsml-q5x'
+                }
+            ];
+            
+            setTimeout(() => {
+                displayVideos();
+            }, 1500);
+        }
+
+        // Format YouTube duration (PT4M13S) to readable format (4:13)
+        function formatDuration(duration) {
+            if (!duration) return '0:00';
+            const match = duration.match(/PT(\d+H)?(\d+M)?(\d+S)?/);
+            if (!match) return '0:00';
+            
+            const hours = (match[1] || '').replace('H', '');
+            const minutes = (match[2] || '').replace('M', '');
+            const seconds = (match[3] || '').replace('S', '');
+            
+            if (hours) {
+                return `${hours}:${minutes.padStart(2, '0')}:${seconds.padStart(2, '0')}`;
+            }
+            return `${minutes || '0'}:${seconds.padStart(2, '0')}`;
+        }
+
+        // Format view count
+        function formatViews(count) {
+            if (!count) return '0';
+            const num = parseInt(count);
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 0) return 'اليوم';
+            if (diffDays === 1) return 'أمس';
+            if (diffDays < 7) return `منذ ${diffDays} أيام`;
+            if (diffDays < 30) return `منذ ${Math.floor(diffDays / 7)} أسابيع`;
+            return `منذ ${Math.floor(diffDays / 30)} أشهر`;
+        }
+
+        // Alternative method using iframe embed (No API required)
+        function loadChannelEmbed() {
+            const embedContainer = document.getElementById('videosGrid');
+            embedContainer.innerHTML = `
+                <div class="channel-embed-container">
+                    <h3>مشاهدة أحدث الفيديوهات من القناة</h3>
+                    <p>جميع فيديوهات قناة @AsmlAsml-q5x ستظهر هنا تلقائياً</p>
+                    
+                    <!-- YouTube Channel Embed -->
+                    <iframe 
+                        width="100%" 
+                        height="500" 
+                        src="https://www.youtube.com/embed/videoseries?list=UUAsmlAsml-q5x&autoplay=0" 
+                        frameborder="0" 
+                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                        allowfullscreen>
+                    </iframe>
+                    
+                    <div class="channel-actions">
+                        <a href="${CHANNEL_URL}" target="_blank" class="btn btn-primary">
+                            🔗 زيارة القناة الكاملة على YouTube
+                        </a>
+                        <button onclick="refreshEmbed()" class="btn btn-outline">
+                            🔄 تحديث القائمة
+                        </button>
+                    </div>
+                    
+                    <div class="embed-info">
+                        <p><strong>ملاحظة:</strong> ستظهر جميع فيديوهاتك الجديدة تلقائياً عند نشرها على القناة</p>
+                        <p>لا حاجة لتحديث الكود أو إضافة أي شيء يدوياً</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('videosContainer').style.display = 'block';
+        }
+
+        // Function to refresh the embed
+        function refreshEmbed() {
+            document.getElementById('loadingSection').style.display = 'block';
+            document.getElementById('videosContainer').style.display = 'none';
+            
+            setTimeout(() => {
+                loadChannelEmbed();
+            }, 1000);
+        }
+
+        function displayVideos() {
+            const videosGrid = document.getElementById('videosGrid');
+            videosGrid.innerHTML = '';
+            
+            channelVideos.forEach((video, index) => {
+                const videoCard = createVideoCard(video, index);
+                videosGrid.appendChild(videoCard);
+            });
+            
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('videosContainer').style.display = 'block';
+            
+            // Add staggered animation
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.video-card');
+                cards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('animate-in');
+                    }, index * 100);
+                });
+            }, 100);
+        }
+
+        function createVideoCard(video, index) {
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.innerHTML = `
+                <div class="video-thumbnail-container">
+                    <img src="${video.thumbnail}" alt="${escapeHtml(video.title)}" class="video-thumbnail-img" loading="lazy">
+                    <div class="video-overlay">
+                        <div class="play-button" onclick="openVideoModal('${video.id}', '${escapeHtml(video.title)}')">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="video-duration-badge">${video.duration}</div>
+                </div>
+                <div class="video-card-content">
+                    <h3 class="video-title" onclick="openVideoModal('${video.id}', '${escapeHtml(video.title)}')">
+                        ${video.title}
+                    </h3>
+                    <div class="video-stats">
+                        <span class="video-views">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                            </svg>
+                            ${video.viewCount} مشاهدة
+                        </span>
+                        <span class="video-date">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.1 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/>
+                            </svg>
+                            ${formatDate(video.publishedAt)}
+                        </span>
+                    </div>
+                    <div class="video-actions">
+                        <button class="btn-watch" onclick="openVideoModal('${video.id}', '${escapeHtml(video.title)}')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                            مشاهدة هنا
+                        </button>
+                        <button class="btn-youtube" onclick="openVideoInNewTab('${video.id}', '${escapeHtml(video.title)}')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62-4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+                            </svg>
+                            YouTube
+                        </button>
+                        <button class="btn-share" onclick="shareVideo('${video.id}', '${escapeHtml(video.title)}')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+                            </svg>
+                            مشاركة
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        // Helper function to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML.replace(/'/g, '&#39;');
+        }
+
+        // Enhanced video modal function with multiple fallback solutions
+        function openVideoModal(videoId, title) {
+            document.getElementById('videoTitle').textContent = title;
+            
+            // Create YouTube embed iframe with enhanced configuration to avoid Error 153
+            if (videoId && !videoId.startsWith('demo') && !videoId.includes('REPLACE')) {
+                // Try youtube-nocookie.com first for better privacy and fewer restrictions
+                const iframe = `<iframe width="100%" height="450" 
+                    src="https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin=${window.location.origin}" 
+                    frameborder="0" 
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    allowfullscreen>
+                </iframe>`;
+                
+                document.getElementById('videoPlayer').innerHTML = iframe;
+                
+                // Add error handler for iframe loading
+                const iframeElement = document.querySelector('#videoPlayer iframe');
+                if (iframeElement) {
+                    iframeElement.onerror = function() {
+                        console.log('Iframe failed to load, showing fallback message');
+                        showEmbedFailure(videoId, title);
+                    };
+                    
+                    // Set a timeout to detect if video doesn't load
+                    setTimeout(() => {
+                        // If iframe is still empty or has issues, show fallback
+                        if (!iframeElement.contentDocument) {
+                            console.log('Video may be restricted from embedding');
+                        }
+                    }, 3000);
+                }
+            } else {
+                // Demo or placeholder content
+                const iframe = `<div class="demo-player">
+                    <div class="demo-icon">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="#6366f1">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </div>
+                    <h3>هذا فيديو تجريبي</h3>
+                    <p>لعرض فيديوهاتك الحقيقية، أضف YouTube API key في المتغير التالي:</p>
+                    <code style="background: #f3f4f6; padding: 0.5rem; border-radius: 4px; display: block; margin: 1rem 0; direction: ltr;">
+                        const YOUTUBE_API_KEY = 'YOUR_ACTUAL_API_KEY';
+                    </code>
+                    <div class="demo-actions">
+                        <a href="${CHANNEL_URL}" target="_blank" class="btn btn-primary">
+                            🔗 زيارة القناة على YouTube
+                        </a>
+                        <button onclick="closeVideoModal()" class="btn btn-outline">
+                            إغلاق
+                        </button>
+                    </div>
+                </div>`;
+                document.getElementById('videoPlayer').innerHTML = iframe;
+            }
+            
+            ModalManager.show('videoModal');
+        }
+
+        // Show fallback message when embed fails
+        function showEmbedFailure(videoId, title) {
+            const fallbackContent = `<div class="embed-failure">
+                <div class="failure-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="#ef4444">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                </div>
+                <h3>خطأ 153: خطأ في إعدادات مشغّل الفيديو</h3>
+                <p>لا يمكن تضمين هذا الفيديو بسبب قيود من مالك القناة</p>
+                <div class="failure-reasons">
+                    <h4>الأسباب المحتملة:</h4>
+                    <ul>
+                        <li>🚫 تم تعطيل خيار "السماح بالتضمين"</li>
+                        <li>👶 الفيديو مصنّف كمحتوى للأطفال</li>
+                        <li>🔒 قيود منطقية أو قانونية</li>
+                    </ul>
+                </div>
+                <div class="failure-actions">
+                    <button onclick="openVideoInNewTab('${videoId}', '${title}')" class="btn btn-primary">
+                        🔗 مشاهدة على YouTube
+                    </button>
+                    <button onclick="tryAlternativeEmbed('${videoId}', '${title}')" class="btn btn-outline">
+                        🔄 محاولة أخرى
+                    </button>
+                    <button onclick="closeVideoModal()" class="btn btn-outline">
+                        إغلاق
+                    </button>
+                </div>
+            </div>`;
+            
+            document.getElementById('videoPlayer').innerHTML = fallbackContent;
+        }
+
+        // Try alternative embed method
+        function tryAlternativeEmbed(videoId, title) {
+            // Try regular youtube.com without privacy-enhanced mode
+            const iframe = `<iframe width="100%" height="450" 
+                src="https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1" 
+                frameborder="0" 
+                referrerpolicy="no-referrer-when-downgrade"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                allowfullscreen>
+            </iframe>`;
+            
+            document.getElementById('videoPlayer').innerHTML = iframe;
+            
+            // If this also fails, show final fallback after 3 seconds
+            setTimeout(() => {
+                const iframeElement = document.querySelector('#videoPlayer iframe');
+                if (iframeElement && !iframeElement.contentDocument) {
+                    showFinalFallback(videoId, title);
+                }
+            }, 3000);
+        }
+
+        // Final fallback when all embed methods fail
+        function showFinalFallback(videoId, title) {
+            const finalContent = `<div class="final-fallback">
+                <div class="fallback-icon">
+                    <svg width="80" height="80" viewBox="0 0 24 24" fill="#f59e0b">
+                        <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+                    </svg>
+                </div>
+                <h3>لا يمكن تضمين هذا الفيديو</h3>
+                <p>يبدو أن مالك القناة قد عطّل خيار التضمين لهذا الفيديو</p>
+                <div class="final-action">
+                    <button onclick="openVideoInNewTab('${videoId}', '${title}')" class="btn btn-large btn-youtube">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+                        </svg>
+                        مشاهدة على YouTube
+                    </button>
+                </div>
+            </div>`;
+            
+            document.getElementById('videoPlayer').innerHTML = finalContent;
+        }
+
+        // Alternative: Open video in new tab if embed fails
+        function openVideoInNewTab(videoId, title) {
+            const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
+            window.open(videoUrl, '_blank');
+        }
+
+        // Enhanced video card creation with fallback option
+        function createVideoCardWithFallback(video, index) {
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.innerHTML = `
+                <div class="video-thumbnail-container">
+                    <img src="${video.thumbnail}" alt="${escapeHtml(video.title)}" class="video-thumbnail-img" loading="lazy">
+                    <div class="video-overlay">
+                        <div class="play-button" onclick="openVideoModal('${video.id}', '${escapeHtml(video.title)}')">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="video-duration-badge">${video.duration}</div>
+                </div>
+                <div class="video-card-content">
+                    <h3 class="video-title" onclick="openVideoModal('${video.id}', '${escapeHtml(video.title)}')">
+                        ${video.title}
+                    </h3>
+                    <div class="video-stats">
+                        <span class="video-views">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                            </svg>
+                            ${video.viewCount} مشاهدة
+                        </span>
+                        <span class="video-date">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.1 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/>
+                            </svg>
+                            ${formatDate(video.publishedAt)}
+                        </span>
+                    </div>
+                    <div class="video-actions">
+                        <button class="btn-watch" onclick="openVideoModal('${video.id}', '${escapeHtml(video.title)}')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                            مشاهدة هنا
+                        </button>
+                        <button class="btn-youtube" onclick="openVideoInNewTab('${video.id}', '${escapeHtml(video.title)}')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+                            </svg>
+                            YouTube
+                        </button>
+                        <button class="btn-share" onclick="shareVideo('${video.id}', '${escapeHtml(video.title)}')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+                            </svg>
+                            مشاركة
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        // Share video function
+        function shareVideo(videoId, title) {
+            const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: title,
+                    text: `شاهد هذا الفيديو الرائع: ${title}`,
+                    url: videoUrl
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(videoUrl).then(() => {
+                    alert('تم نسخ رابط الفيديو إلى الحافظة');
+                });
+            }
+        }
+
+        function closeVideoModal() {
+            document.getElementById('videoPlayer').innerHTML = '';
+            ModalManager.hide('videoModal');
+        }
+
+        function showError(message = 'خطأ في تحميل الفيديوهات') {
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'block';
+            
+            // Update error message if provided
+            const errorSection = document.getElementById('errorSection');
+            const errorText = errorSection.querySelector('p');
+            if (errorText && message) {
+                errorText.textContent = message;
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ar-SA');
+        }
+
+        // Initialize page - load videos with card layout
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hide the selection notice and load videos as cards
+            const notice = document.querySelector('.api-setup-notice');
+            if (notice) notice.style.display = 'none';
+            loadChannelVideos(); // Use card layout instead of embed
+        });
+
+        // Method selection functions
+        function showManualMethod() {
+            // Hide the selection notice and show manual instructions
+            document.querySelector('.api-setup-notice').style.display = 'none';
+            loadChannelVideos();
+        }
+
+        function showEmbedMethod() {
+            // Hide the selection notice and show channel embed
+            document.querySelector('.api-setup-notice').style.display = 'none';
+            loadChannelEmbed();
+        }
+    </script>
+
+    <style>
+        /* Modern YouTube Videos Page Styles */
+        :root {
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-card: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-medium: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-large: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --border-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Loading Animation */
+        .loading-section {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--gradient-card);
+            border-radius: var(--border-radius);
+            margin: 2rem 0;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #e5e7eb;
+            border-top: 4px solid #6366f1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Videos Grid - Responsive & Modern */
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+            padding: 0;
+        }
+
+        /* Modern Video Cards */
+        .video-card {
+            background: var(--gradient-card);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition);
+            opacity: 0;
+            transform: translateY(20px);
+            position: relative;
+        }
+
+        .video-card.animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .video-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-large);
+        }
+
+        /* Video Thumbnail Container */
+        .video-thumbnail-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            cursor: pointer;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .video-thumbnail-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .video-card:hover .video-thumbnail-img {
+            transform: scale(1.05);
+        }
+
+        /* Video Overlay */
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: var(--transition);
+            backdrop-filter: blur(2px);
+        }
+
+        .video-thumbnail-container:hover .video-overlay {
+            opacity: 1;
+        }
+
+        /* Modern Play Button */
+        .play-button {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6366f1;
+            transition: var(--transition);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .play-button:hover {
+            transform: scale(1.1);
+            background: white;
+        }
+
+        /* Duration Badge */
+        .video-duration-badge {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Card Content */
+        .video-card-content {
+            padding: 1.5rem;
+        }
+
+        .video-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: var(--transition);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .video-title:hover {
+            color: #6366f1;
+        }
+
+        .video-description {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Video Stats */
+        .video-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .video-views, .video-date {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .video-views svg, .video-date svg {
+            opacity: 0.7;
+        }
+
+        /* Action Buttons */
+        .video-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-watch {
+            flex: 2;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .btn-watch:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .btn-youtube {
+            flex: 1;
+            background: #ff0000;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+            gap: 0.5rem;
+        }
+
+        .btn-youtube:hover {
+            background: #cc0000;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .btn-watch {
+            flex: 1;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .btn-watch:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .btn-share {
+            background: #f8fafc;
+            color: var(--text-secondary);
+            border: 2px solid #e5e7eb;
+            padding: 0.75rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-share:hover {
+            background: #f1f5f9;
+            color: #6366f1;
+            border-color: #6366f1;
+            transform: translateY(-1px);
+        }
+
+        /* Modal Improvements */
+        .video-modal {
+            max-width: 1000px;
+            width: 95%;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-large);
+        }
+
+        .video-player-container {
+            background: #000;
+            border-radius: 0;
+            min-height: 450px;
+            position: relative;
+        }
+
+        .demo-player {
+            background: var(--gradient-card);
+            padding: 3rem;
+            text-align: center;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .demo-icon {
+            margin-bottom: 1.5rem;
+            opacity: 0.8;
+        }
+
+        .demo-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* API Setup Notice Styling */
+        .api-setup-notice {
+            background: var(--gradient-card);
+            border: 2px solid #e0e7ff;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .notice-icon {
+            font-size: 2.5rem;
+            color: #6366f1;
+        }
+
+        .methods-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .method-option {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            transition: var(--transition);
+        }
+
+        .method-option:hover {
+            border-color: #6366f1;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .method-option h4 {
+            color: #6366f1;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .videos-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                margin: 1.5rem 0;
+            }
+
+            .video-card {
+                margin: 0;
+            }
+
+            .video-thumbnail-container {
+                height: 180px;
+            }
+
+            .video-card-content {
+                padding: 1.25rem;
+            }
+
+            .video-stats {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .video-actions {
+                flex-direction: column;
+            }
+
+            .btn-share {
+                padding: 0.75rem 1rem;
+            }
+
+            .methods-container {
+                grid-template-columns: 1fr;
+            }
+
+            .demo-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .videos-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .video-thumbnail-container {
+                height: 160px;
+            }
+
+            .play-button {
+                width: 50px;
+                height: 50px;
+            }
+
+            .video-card-content {
+                padding: 1rem;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --gradient-card: linear-gradient(145deg, #1f2937 0%, #111827 100%);
+            }
+
+            .video-card {
+                background: var(--gradient-card);
+                border: 1px solid #374151;
+            }
+
+            .method-option {
+                background: #1f2937;
+                border-color: #374151;
+            }
+
+            .btn-share {
+                background: #374151;
+                border-color: #4b5563;
+                color: #d1d5db;
+            }
+
+            .btn-share:hover {
+                background: #4b5563;
+                border-color: #6366f1;
+                color: #6366f1;
+            }
+        }
+
+        /* Error Handling Styles */
+        .embed-failure, .final-fallback {
+            background: var(--gradient-card);
+            padding: 3rem 2rem;
+            text-align: center;
+            border-radius: var(--border-radius);
+            margin: 1rem;
+        }
+
+        .failure-icon, .fallback-icon {
+            margin-bottom: 1.5rem;
+            opacity: 0.8;
+        }
+
+        .embed-failure h3, .final-fallback h3 {
+            color: #ef4444;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .failure-reasons {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: right;
+        }
+
+        .failure-reasons h4 {
+            color: #dc2626;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .failure-reasons ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .failure-reasons li {
+            margin: 0.75rem 0;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .failure-actions, .final-action {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-large {
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* Additional utility styles */
+        .api-setup-notice {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 193, 7, 0.2));
+            border: 2px solid #ffc107;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .notice-icon {
+            font-size: 2rem;
+            color: #ffc107;
+            flex-shrink: 0;
+        }
+
+        .notice-content {
+            flex: 1;
+        }
+
+        .notice-content h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .notice-content ol {
+            text-align: right;
+            margin: 1rem 0;
+            padding-right: 1.5rem;
+        }
+
+        .notice-content ol li {
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .notice-content a {
+            color: var(--primary-color);
+            text-decoration: underline;
+        }
+
+        .methods-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .method-option {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .method-option h4 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .method-option p {
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .channel-embed-container {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 1rem;
+            text-align: center;
+            max-width: 100%;
+        }
+
+        .channel-embed-container h3 {
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .channel-embed-container p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .channel-embed-container iframe {
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+            box-shadow: var(--shadow-lg);
+            border: 2px solid var(--border-color);
+        }
+
+        .channel-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .embed-info {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--primary-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .embed-info p {
+            color: var(--text-primary);
+            margin: 0.5rem 0;
+            font-size: 0.875rem;
+        }
+
+        .embed-info strong {
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .methods-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .channel-info {
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .channel-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .channel-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.3);
+        }
+
+        .youtube-icon {
+            font-size: 1.5rem;
+        }
+
+        .loading-section {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-section {
+            text-align: center;
+            padding: 3rem;
+            background-color: rgba(239, 68, 68, 0.1);
+            border-radius: 1rem;
+            margin: 2rem 0;
+        }
+
+        .error-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .video-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+        }
+
+        .thumbnail-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .video-thumbnail:hover .play-overlay {
+            opacity: 1;
+        }
+
+        .play-icon {
+            color: white;
+            font-size: 3rem;
+            transition: all 0.3s ease;
+        }
+
+        .video-duration {
+            position: absolute;
+            bottom: 0.5rem;
+            right: 0.5rem;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+        }
+
+        .video-info {
+            padding: 1.5rem;
+        }
+
+        .video-info h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .video-info p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .video-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .video-modal {
+            max-width: 900px;
+            width: 95%;
+        }
+
+        .video-player-container {
+            background-color: var(--bg-secondary);
+            border-radius: 0.5rem;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .demo-player {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .video-description {
+            background-color: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+
+        /* RTL Support */
+        [dir="rtl"] .video-meta {
+            flex-direction: row-reverse;
+        }
+
+        [dir="rtl"] .channel-link {
+            flex-direction: row-reverse;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .videos-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .video-meta {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+        }
+    </style>
+</body>
+</html>
